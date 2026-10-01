@@ -6,25 +6,10 @@ import router from "./routes/flashcardRoutes.js";
 dotenv.config();
 
 const app = express();
-const allowedOrigins = (process.env.FRONTEND_URL || "*")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow server-to-server requests and configured frontend origins.
-    if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error("Origin is not allowed by CORS"));
-  },
-  methods: ["GET", "POST", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
-
-app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
+// This endpoint is public and only proxies Gemini. Allow the Firebase Hosting
+// frontend (and preflight requests) without relying on a fragile env value.
+app.use(cors());
+app.options("*", cors());
 app.use(express.json());
 
 app.get("/", (_req, res) => {
