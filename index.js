@@ -2,10 +2,12 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import dns from 'node:dns';
 
 dotenv.config();
 
 const app = express();
+dns.setServers(['8.8.8.8', '8.8.4.4']); // Epic fix cho lỗi querySrv trên Node.js
 
 // CORS configuration for production
 app.use(cors({
@@ -25,11 +27,11 @@ app.get("/test", async (req, res) => {
   try {
     const Folder = mongoose.model("Folder");
     const existing = await Folder.findOne({ name: "General" });
-    
+
     if (existing) {
       return res.json({ message: "Folder already exists", folder: existing });
     }
-    
+
     const folder = await Folder.create({ name: "General" });
     res.json({ message: "✅ Test folder created", folder });
   } catch (err) {
@@ -41,17 +43,17 @@ app.get("/test", async (req, res) => {
 mongoose.connect(process.env.MONGO_URI)
   .then(async () => {
     console.log("✅ MongoDB connected");
-    
+
     // Import models to ensure they're registered
     await import("./models/Flashcard.js");
     await import("./models/Folder.js");
     console.log("✅ Models loaded");
-    
+
     // Now import and use routes
     const { default: router } = await import("./routes/flashcardRoutes.js");
     app.use(router);
     console.log("✅ Routes loaded");
-    
+
   })
   .catch(err => {
     console.error("❌ MongoDB connection error:", err);
